@@ -5,6 +5,8 @@ export type ThemeKey =
   | "midnight-glazing"
   | "warm-reforma";
 
+export type ColorMode = "light" | "dark";
+
 export interface ThemePreset {
   id: ThemeKey;
   label: string;
@@ -131,4 +133,61 @@ export function isValidThemeKey(value: string | null): value is ThemeKey {
 
 export function getThemeStyle(themeKey: ThemeKey): CSSProperties {
   return THEME_PRESETS[themeKey].cssVars as unknown as CSSProperties;
+}
+
+export function getResolvedTheme(
+  themeKey: ThemeKey,
+  mode: ColorMode
+): { style: CSSProperties; textureClass: string; isDark: boolean } {
+  const preset = THEME_PRESETS[themeKey];
+  const wantDark = mode === "dark";
+
+  if (wantDark === preset.isDark) {
+    return {
+      style: preset.cssVars as unknown as CSSProperties,
+      textureClass: preset.textureClass,
+      isDark: preset.isDark,
+    };
+  }
+
+  if (wantDark) {
+    return {
+      style: {
+        ...preset.cssVars,
+        "--surface": "#0B1120",
+        "--surface-elevated": "#131C31",
+        "--surface-contrast": "#070B14",
+        "--surface-contrast-elevated": "#18233C",
+        "--ink": "#F8FAFC",
+        "--ink-muted": "#94A3B8",
+        "--ink-contrast": "#F8FAFC",
+        "--ink-contrast-muted": "#CBD5E1",
+        "--accent-on-surface":
+          themeKey === "warm-reforma" ? "#FB923C" : "#60A5FA",
+        "--border-hairline": "rgba(248, 250, 252, 0.14)",
+        "--border-contrast": "rgba(248, 250, 252, 0.14)",
+      } as unknown as CSSProperties,
+      textureClass: "texture-grid-dark",
+      isDark: true,
+    };
+  }
+
+  return {
+    style: {
+      ...preset.cssVars,
+      "--surface": "#F5F5F4",
+      "--surface-elevated": "#FFFFFF",
+      "--surface-contrast": "#18181B",
+      "--surface-contrast-elevated": "#222227",
+      "--ink": "#18181B",
+      "--ink-muted": "#52525B",
+      "--ink-contrast": "#FAFAFA",
+      "--ink-contrast-muted": "#A1A1AA",
+      "--accent-on-surface": "#1D4ED8",
+      "--border-hairline": "rgba(24, 24, 27, 0.12)",
+      "--border-contrast": "rgba(250, 250, 250, 0.14)",
+    } as unknown as CSSProperties,
+    textureClass: "texture-grid-light",
+    isDark: false,
+  };
 }

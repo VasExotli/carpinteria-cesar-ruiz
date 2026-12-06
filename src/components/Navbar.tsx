@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu, Phone, X } from "lucide-react";
+import { Menu, Moon, Phone, Sun, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { clientConfig, buildWhatsAppUrl } from "../data/clientConfig";
 
@@ -10,7 +10,12 @@ const NAV_LINKS = [
   { href: "#ubicacion", label: "Ubicación" },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  isDark: boolean;
+  onToggleColorMode: () => void;
+}
+
+export function Navbar({ isDark, onToggleColorMode }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -82,54 +87,76 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Desktop actions */}
-        <div className="hidden items-center gap-4 md:flex">
-          <a
-            href={clientConfig.phonePrimaryHref}
-            className="font-mono-tech inline-flex min-h-[44px] items-center gap-2 text-xs font-medium transition-opacity hover:opacity-75"
-            style={{ color: "var(--ink)" }}
-          >
-            <Phone
-              className="h-3.5 w-3.5"
-              style={{ color: "var(--accent-on-surface)" }}
-              aria-hidden="true"
-            />
-            {clientConfig.phonePrimaryDisplay}
-          </a>
-          <motion.a
-            href="#presupuesto"
-            whileTap={{ scale: 0.97 }}
-            className="inline-flex min-h-[44px] items-center justify-center px-4 text-sm font-semibold transition-colors"
+        {/* Actions */}
+        <div className="flex items-center gap-2.5">
+          <div className="hidden items-center gap-4 md:flex">
+            <a
+              href={clientConfig.phonePrimaryHref}
+              className="font-mono-tech inline-flex min-h-[44px] items-center gap-2 text-xs font-medium transition-opacity hover:opacity-75"
+              style={{ color: "var(--ink)" }}
+            >
+              <Phone
+                className="h-3.5 w-3.5"
+                style={{ color: "var(--accent-on-surface)" }}
+                aria-hidden="true"
+              />
+              {clientConfig.phonePrimaryDisplay}
+            </a>
+            <motion.a
+              href="#presupuesto"
+              whileTap={{ scale: 0.97 }}
+              className="inline-flex min-h-[44px] items-center justify-center px-4 text-sm font-semibold transition-colors"
+              style={{
+                backgroundColor: "var(--accent)",
+                color: "var(--accent-ink)",
+                borderRadius: "var(--radius-btn)",
+              }}
+            >
+              Presupuesto gratis
+            </motion.a>
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleColorMode}
+            aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+            title={isDark ? "Modo claro" : "Modo oscuro"}
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center border cursor-pointer transition-opacity hover:opacity-80"
             style={{
-              backgroundColor: "var(--accent)",
-              color: "var(--accent-ink)",
+              borderColor: "var(--border-hairline)",
+              backgroundColor: "var(--surface-elevated)",
+              color: "var(--ink)",
               borderRadius: "var(--radius-btn)",
             }}
           >
-            Presupuesto gratis
-          </motion.a>
-        </div>
+            {isDark ? (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
 
-        {/* Mobile menu toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center border md:hidden"
-          style={{
-            borderColor: "var(--border-hairline)",
-            backgroundColor: "var(--surface-elevated)",
-            color: "var(--ink)",
-            borderRadius: "var(--radius-btn)",
-          }}
-        >
-          {mobileOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          )}
-        </button>
+          {/* Mobile menu toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center border md:hidden"
+            style={{
+              borderColor: "var(--border-hairline)",
+              backgroundColor: "var(--surface-elevated)",
+              color: "var(--ink)",
+              borderRadius: "var(--radius-btn)",
+            }}
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Mobile navigation drawer */}

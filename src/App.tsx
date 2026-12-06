@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import {
   clientConfig,
@@ -7,8 +7,9 @@ import {
   type WorkTypeOption,
 } from "./data/clientConfig";
 import {
+  type ColorMode,
   THEME_PRESETS,
-  getThemeStyle,
+  getResolvedTheme,
   isValidThemeKey,
   type ThemeKey,
 } from "./data/themePresets";
@@ -41,21 +42,57 @@ export function App() {
     return isValidThemeKey(paramTheme) ? paramTheme : clientConfig.theme;
   }, []);
 
-  const themePreset = THEME_PRESETS[activeTheme];
-  const themeStyle = useMemo(() => getThemeStyle(activeTheme), [activeTheme]);
+  const storageKey = `theme-mode:${clientConfig.businessName}`;
+  const defaultMode: ColorMode = THEME_PRESETS[activeTheme].isDark
+    ? "dark"
+    : "light";
+
+  const [colorMode, setColorMode] = useState<ColorMode>(() => {
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved === "light" || saved === "dark") {
+        return saved;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return defaultMode;
+  });
+
+  const resolvedTheme = getResolvedTheme(activeTheme, colorMode);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(storageKey, colorMode);
+    } catch {
+      // Ignore storage access errors
+    }
+    const vars = resolvedTheme.style as Record<string, string>;
+    if (vars["--surface"]) {
+      document.body.style.backgroundColor = vars["--surface"];
+    }
+    if (vars["--ink"]) {
+      document.body.style.color = vars["--ink"];
+    }
+  }, [colorMode, resolvedTheme.style, storageKey]);
 
   return (
     <MotionConfig reducedMotion="user">
       <div
         style={{
-          ...themeStyle,
+          ...resolvedTheme.style,
           backgroundColor: "var(--surface)",
           color: "var(--ink)",
         }}
-        className={`font-body min-h-screen overflow-x-clip antialiased ${themePreset.textureClass}`}
+        className={`font-body min-h-screen overflow-x-clip antialiased ${resolvedTheme.textureClass}`}
       >
         <PreviewBanner />
-        <Navbar />
+        <Navbar
+          isDark={resolvedTheme.isDark}
+          onToggleColorMode={() =>
+            setColorMode((prev) => (prev === "dark" ? "light" : "dark"))
+          }
+        />
 
         <main>
           <Hero />
